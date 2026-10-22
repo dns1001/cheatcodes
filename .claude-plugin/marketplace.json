@@ -1,0 +1,14 @@
+{
+  "name": "cheatcodes",
+  "description": "Marketplace for the cheatcodes workflow skills",
+  "owner": { "name": "Dennis Bauer" },
+  "plugins": [
+    {
+      "name": "cheatcodes",
+      "description": "Composable skills for AI-assisted development workflows",
+      "version": "0.1.0",
+      "source": "./",
+      "author": { "name": "Dennis Bauer" }
+    }
+  ]
+}
