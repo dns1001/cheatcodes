@@ -16,7 +16,7 @@ This table owns phase routing. Roles resolve to worker profiles as described in 
 | Phase | Executor | Context |
 | --- | --- | --- |
 | Intake, understanding, planning, approval, workspace preparation | Main session | Current |
-| Exploration requiring delegation | `cc-standard-read` | Fresh per coherent investigation; continue for follow-up questions |
+| Exploration requiring delegation | `cc-utility-read` | Fresh per coherent investigation; continue for follow-up questions |
 | Implementation | `cc-standard-write` | Fresh for the approved change |
 | Verification | Main session | Current |
 | Independent review | `cc-frontier-read` | Fresh every review round |
