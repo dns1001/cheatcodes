@@ -1,0 +1,46 @@
+{
+  "_comment": "Canonical worker permissions. Rules are evaluated in order and the last matching rule wins, as in OpenCode; * matches any characters. 'tools' lists capabilities in OpenCode permission order.",
+  "read_files": [
+    ["*", "allow"],
+    ["*.env", "deny"],
+    ["*.env.*", "deny"],
+    ["*.env.example", "allow"]
+  ],
+  "bash": {
+    "read": [
+      ["*", "deny"],
+      ["git diff*", "allow"],
+      ["git status*", "allow"],
+      ["git log*", "allow"],
+      ["git show*", "allow"],
+      ["git rev-parse*", "allow"],
+      ["git ls-files*", "allow"],
+      ["git ls-tree*", "allow"],
+      ["shasum*", "allow"],
+      ["sha256sum*", "allow"],
+      ["git difftool*", "deny"],
+      ["*--output*", "deny"],
+      ["*--ext-diff*", "deny"]
+    ],
+    "write": [
+      ["*", "allow"],
+      ["git commit*", "deny"],
+      ["git push*", "deny"],
+      ["git reset*", "deny"],
+      ["git restore*", "deny"],
+      ["git stash*", "deny"],
+      ["git checkout*", "deny"],
+      ["git switch*", "deny"],
+      ["git clean*", "deny"],
+      ["git rebase*", "deny"],
+      ["git merge*", "deny"],
+      ["rm -rf*", "deny"],
+      ["rm -fr*", "deny"],
+      ["npm publish*", "deny"]
+    ]
+  },
+  "tools": {
+    "read": ["read", "glob", "grep", "list", "lsp", "skill", "bash"],
+    "write": ["read", "glob", "grep", "list", "lsp", "skill", "edit", "bash"]
+  }
+}

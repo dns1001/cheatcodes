@@ -1,0 +1,45 @@
+{
+  "tiers": ["frontier", "standard", "utility"],
+  "profiles": [
+    {
+      "name": "cc-frontier-read",
+      "tier": "frontier",
+      "access": "read",
+      "description": "Execute a supplied read-only task that needs deep reasoning, such as complex investigation or independent review, using the frontier model."
+    },
+    {
+      "name": "cc-frontier-write",
+      "tier": "frontier",
+      "access": "write",
+      "description": "Execute a supplied editing or command task that needs deep reasoning, such as implementation, repairs, or verification, using the frontier model."
+    },
+    {
+      "name": "cc-standard-read",
+      "tier": "standard",
+      "access": "read",
+      "description": "Execute a supplied read-only task of moderate complexity, such as investigation, analysis, or review, using the standard model."
+    },
+    {
+      "name": "cc-standard-write",
+      "tier": "standard",
+      "access": "write",
+      "description": "Execute a supplied editing or command task of moderate complexity, such as implementation, repairs, or verification, using the standard model."
+    },
+    {
+      "name": "cc-utility-read",
+      "tier": "utility",
+      "access": "read",
+      "description": "Execute a supplied bounded read-only task, such as discovery, extraction, or evidence gathering, using the utility model."
+    },
+    {
+      "name": "cc-utility-write",
+      "tier": "utility",
+      "access": "write",
+      "description": "Execute a supplied, explicitly specified bounded edit or check using the utility model."
+    }
+  ],
+  "instructions": {
+    "read": "Execute the supplied task within its scope and applicable repository instructions. Load any skills or supporting instructions named in the assignment. Return the requested result with evidence and explicit missing information or blockers. Ask the caller to resolve consequential ambiguity before expanding scope. Return to the caller without recursively delegating.",
+    "write": "Execute the supplied task within its scope and applicable repository instructions. Load any skills or supporting instructions named in the assignment. Return the requested result with evidence, changed paths when applicable, and explicit missing information or blockers. Ask the caller to resolve consequential ambiguity before expanding scope. Return to the caller without recursively delegating.\nTool access does not authorize unrelated changes, commits, pushes, or external actions; perform them only when explicitly included in the authorized assignment."
+  }
+}
