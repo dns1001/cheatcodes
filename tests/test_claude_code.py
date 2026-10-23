@@ -112,7 +112,9 @@ class ClaudeProfileTest(unittest.TestCase):
     def hook_command(self, name):
         hooks = self.profile(name)[0]["hooks"]["PreToolUse"]
         self.assertEqual(len(hooks), 1)
-        self.assertEqual(hooks[0]["matcher"], "Bash|Read")
+        self.assertEqual(hooks[0]["matcher"], render.CLAUDE_HOOK_MATCHER)
+        for tool in ("Bash", "Read", "Grep", "Edit", "Write"):
+            self.assertIn(tool, hooks[0]["matcher"].split("|"))
         return hooks[0]["hooks"][0]["command"]
 
     def test_read_profile_hook_blocks_writes_and_env_reads(self):
@@ -159,7 +161,8 @@ class ClaudeProjectScopeTest(unittest.TestCase):
         self.assertEqual(self.render_project()[0], 0)
         self.assertEqual(self.render_project()[0], 0)
         settings = self.settings()
-        self.assertEqual(settings["permissions"], existing["permissions"])
+        self.assertEqual(settings["permissions"]["allow"], existing["permissions"]["allow"])
+        self.assertEqual(settings["permissions"]["deny"], render.claude_read_rules(render.load_json("policy.json")))
         self.assertEqual(settings["hooks"]["PostToolUse"], existing["hooks"]["PostToolUse"])
         pre = settings["hooks"]["PreToolUse"]
         self.assertEqual(pre[0], existing["hooks"]["PreToolUse"][0])
@@ -204,11 +207,12 @@ class ClaudeProjectScopeTest(unittest.TestCase):
         home = tempfile.mkdtemp()
         code, out, _ = run("doctor", "--home", home, "--scope", "project", "--project-dir", self.project)
         self.assertEqual(code, 0, out)
-        self.assertIn("ok guard hook in .claude/settings.json", out)
+        self.assertIn(f"ok {self.settings_path}", out)
         os.remove(self.settings_path)
         code, out, _ = run("doctor", "--home", home, "--scope", "project", "--project-dir", self.project)
         self.assertEqual(code, 1)
-        self.assertIn("guard hook missing", out)
+        self.assertIn(f"! {self.settings_path}: permission deny rules missing", out)
+        self.assertIn(".env reads: guarded (worker hooks)", out)
 
 
 class ClaudeLocationsTest(unittest.TestCase):

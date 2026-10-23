@@ -1,6 +1,7 @@
 ---
 name: cc-understand
 description: Reach shared understanding of a change through a decision-tree interview. Use independently or during feature or bugfix intake.
+license: MIT, based on Matt Pocock's grilling skill. See LICENSE.
 ---
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.

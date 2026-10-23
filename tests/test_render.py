@@ -31,12 +31,21 @@ class RenderTest(unittest.TestCase):
             return handle.read()
 
     def test_opencode_matches_reference_profiles(self):
+        # The fixtures are a working OpenCode setup. Rendered profiles match it except for
+        # the shell rules added since: read workers deny `git diff --no-index`, and every
+        # worker denies commands that name a protected file.
         code, _, _ = run("render", "--home", self.home, "--harness", "opencode", *MODELS, "--effort", "standard=medium")
         self.assertEqual(code, 0)
+        secret_lines = [f"    {render.yaml_key(p)}: {a}" for p, a in render.secret_command_rules(render.load_json("policy.json"))]
+        added = {'    "*--no-index*": deny', *secret_lines}
         for name in sorted(os.listdir(FIXTURES)):
             with open(os.path.join(FIXTURES, name), encoding="utf-8") as handle:
                 expected = handle.read()
-            self.assertEqual(self.read(".config", "opencode", "agents", name), expected, name)
+            rendered = self.read(".config", "opencode", "agents", name)
+            self.assertIn("\n".join(secret_lines) + "\n---", rendered, name)
+            self.assertEqual(name.endswith("-read.md"), '"*--no-index*": deny' in rendered, name)
+            kept = "".join(line for line in rendered.splitlines(keepends=True) if line.rstrip("\n") not in added)
+            self.assertEqual(kept, expected, name)
 
     def test_every_harness_renders_six_profiles(self):
         expected = {

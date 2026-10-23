@@ -20,7 +20,8 @@
       ["sha256sum*", "allow"],
       ["git difftool*", "deny"],
       ["*--output*", "deny"],
-      ["*--ext-diff*", "deny"]
+      ["*--ext-diff*", "deny"],
+      ["*--no-index*", "deny"]
     ],
     "write": [
       ["*", "allow"],

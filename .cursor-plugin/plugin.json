@@ -1,7 +1,7 @@
 {
   "name": "cheatcodes",
   "displayName": "cheatcodes",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Composable skills for AI-assisted development workflows: feature development with planning, implementation, verification, and independent review.",
   "author": { "name": "Dennis Bauer" },
   "keywords": ["skills", "workflow", "featuredev", "code-review", "planning", "model-routing"],
