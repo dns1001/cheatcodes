@@ -20,7 +20,7 @@ Ask with the native user-question tool when available (for example `question`, `
 ## 2. Harness and scope
 
 - **Harness:** recommend the current one; offer the other detected ones. Each harness is rendered separately.
-- **Scope:** recommend **user** (profiles in the harness's user folder; models stay personal and work in every repository). Offer **project** for teams that commit one shared configuration: profiles go into the repository's harness folder and `.cheatcodes/`, and everyone shares the models and provider.
+- **Scope:** explain what each option writes, then let the user choose. **User** (recommended): profiles, hooks, and settings go into the harness's user folder, models stay personal, and the profiles appear in every project opened in this harness; the repository only gets the `## cheatcodes` section. **Project**, for teams that commit one shared configuration: profiles, hooks, and `.cheatcodes/` go into the repository, everyone shares the models and provider, and nothing outside the repository changes.
 
 ## 3. Models
 
@@ -32,7 +32,7 @@ Recommend one model per tier: **frontier** is the most capable model available (
 
 Explain the two kinds of rules in one or two sentences each: worker rules (read-only workers, no commits or history rewrites) come with the profiles; secret-file rules keep `.env` files except `.env.example` away from agents. Then ask:
 
-- **Secret-file scope:** recommend **all sessions** (`--secrets session`, the default), which also protects the main session; offer **workers only** (`--secrets workers`) for users whose main session needs `.env` access. Tell the user that the guard fails closed: if its installed copy goes missing, every tool call it covers is blocked until `cc-setup` is rerun or the protection is re-rendered with `--secrets workers`. In project scope, `.cheatcodes/` must be committed together with the harness settings that call it.
+- **Secret-file scope:** offer **all sessions** (`--secrets session`, the default), which also protects the main session, and **workers only** (`--secrets workers`), which leaves sessions other than cheatcodes workers untouched. State the reach for the chosen scope: in user scope, all sessions means every project opened in this harness, including projects that don't use cheatcodes; in project scope, only sessions in this repository. Recommend all sessions, and workers only when the user wants other projects untouched or their main session needs `.env` access. Tell the user that the guard fails closed: if its installed copy goes missing, every tool call it covers is blocked (in user scope, in every project) until `cc-setup` is rerun or the protection is re-rendered with `--secrets workers`. In project scope, `.cheatcodes/` must be committed together with the harness settings that call it.
 - **Claude Code only, OS sandbox:** recommend leaving it off unless the user wants indirect reads (such as `grep -r` over the repository) stopped too. `--claude-sandbox` enables Claude Code's sandbox for shell commands without unsandboxed retries, which also changes how commands are approved and blocks network access the sandbox doesn't allow. On Linux it needs `bubblewrap` and `socat`.
 
 Mention the harness-specific limits that apply: Codex ignores its permission profile when started with `-s`/`--sandbox`, `--full-auto`, or a `sandbox_mode` setting, and loads project config only for trusted projects; Cursor's hooks can't tell workers apart, so its worker shell rules stay advisory. `render.py` merges these protections into the harness's existing settings files and reports conflicts instead of overwriting them; resolve a reported conflict with the user rather than editing around it.
@@ -48,7 +48,7 @@ Explain that cheatcodes workflows start from a task, and that a context source l
 
 ## 7. Confirm, then write
 
-1. Show a draft of everything that will change: the `render.py render ... --dry-run` file list with models per tier, the settings files it merges protections into, and the `## cheatcodes` section below. Wait for explicit confirmation.
+1. Show a draft of everything that will change, grouped into files inside the repository and files outside it: the `render.py render ... --dry-run` file list with models per tier, the settings files it merges protections into, and the `## cheatcodes` section below. Wait for explicit confirmation.
 2. Render each harness, for example:
    `python3 <this-skill-dir>/scripts/render.py render --harness opencode --scope user --model frontier=<id> --model standard=<id> --model utility=<id> --effort standard=medium --secrets session`
    Add `--project-dir <repo>` for project scope; for Claude Code this also merges the guard hook into `.claude/settings.json`, keeping existing settings. If the script reports skipped files that the user edited, show the difference and ask before rerunning with `--force`.

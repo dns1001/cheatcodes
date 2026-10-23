@@ -24,20 +24,26 @@ Each workflow is a thin orchestrator. The knowledge lives in capability skills t
 
 ## Install
 
-1. **Get the skills.** Either use your harness's plugin system or the [skills CLI](https://github.com/vercel-labs/skills), which works for every harness below:
+1. **Get the skills.** Choose where they live. This is separate from where `cc-setup` puts profiles in the next step.
 
-   ```sh
-   npx skills add dns1001/cheatcodes
-   ```
+   - **Project:** the skills go into the repository's skill folders (for example `.claude/skills/` or `.agents/skills/`) and only work there. Commit them to give the team the same version, or ignore them to keep them local.
+   - **Global:** the skills go into your home folder, work in every project, and leave the repository untouched.
 
-   | Harness | Plugin install |
+   The [skills CLI](https://github.com/vercel-labs/skills) supports both for every harness: run `npx skills add dns1001/cheatcodes` and it asks which harnesses to install for and whether to install for the project or globally. For a global install in Claude Code or Codex, the plugin is the simpler option, because the harness then handles updates:
+
+   | Harness | Global install |
    | --- | --- |
-   | Claude Code | `/plugin marketplace add dns1001/cheatcodes`, then `/plugin install cheatcodes@cheatcodes` |
-   | Codex | `codex plugin marketplace add dns1001/cheatcodes`, then install from `/plugins` |
-   | Cursor | Manifest included (`.cursor-plugin/`); until it is listed in the marketplace, use the skills CLI |
-   | OpenCode, GitHub Copilot | Use the skills CLI |
+   | Claude Code | Plugin: `/plugin marketplace add dns1001/cheatcodes`, then `/plugin install cheatcodes@cheatcodes` |
+   | Codex | Plugin: `codex plugin marketplace add dns1001/cheatcodes`, then install from `/plugins` |
+   | Cursor | Skills CLI; a plugin manifest (`.cursor-plugin/`) is included but not yet in the marketplace |
+   | OpenCode, GitHub Copilot | Skills CLI |
 
-2. **Run setup.** In your harness, ask: "Use the cc-setup skill." It asks which harness and models you use, which context source provides your tickets, and which checks verify a change. It then writes the six worker profiles and a `## cheatcodes` section in your `AGENTS.md` or `CLAUDE.md`.
+2. **Run setup.** In your harness, ask: "Use the cc-setup skill." It asks which harness and models you use, which context source provides your tickets, and which checks verify a change. It also asks where to install:
+
+   - **User scope** (default): profiles, hooks, and settings go into your home folder and apply to every project you open in that harness. The repository only gets a `## cheatcodes` section in `AGENTS.md` or `CLAUDE.md`, plus a `.gitignore` entry if you choose an artifacts folder.
+   - **Project scope:** profiles, hooks, and `.cheatcodes/` go into the repository for the team to commit, and everyone shares the models. Nothing outside the repository changes.
+
+   Teammates can use different harnesses: in user scope each runs setup in their own harness; in project scope, run setup once per harness. Setup lists every file it will change, inside and outside the repository, and waits for your confirmation.
 
 3. **Use it.** "Use cc-featuredev for PROJ-123", or paste a task description.
 
@@ -51,7 +57,7 @@ Plugins don't ship the profiles because plugin agents can't carry per-user model
 
 ## Protections
 
-Two kinds of rules apply. **Worker rules** keep `cc-*-read` workers read-only and stop `cc-*-write` workers from committing, pushing, or rewriting history. **Secret-file rules** keep `.env`, `.env.*`, and `*.env` files (except `.env.example`) out of reach. By default `cc-setup` applies the secret-file rules to every session, including your main one; `--secrets workers` limits them to the workers.
+Two kinds of rules apply. **Worker rules** keep `cc-*-read` workers read-only and stop `cc-*-write` workers from committing, pushing, or rewriting history. **Secret-file rules** keep `.env`, `.env.*`, and `*.env` files (except `.env.example`) out of reach. By default `cc-setup` applies the secret-file rules to every session, including your main one; `--secrets workers` limits them to the workers. In user scope, every session means every project you open in that harness, including projects that don't use cheatcodes, so setup asks which you want.
 
 Each harness gets the strongest layer it supports (`python3 skills/cc-setup/scripts/render.py matrix`):
 
@@ -77,7 +83,7 @@ What each harness gets:
 
 Shared configuration files (`settings.json`, `config.toml`, `hooks.json`, `.cursorignore`) are merged: cheatcodes adds, replaces, or removes only its own entries and reports a conflict instead of overwriting one. Without profiles, workflows still run: they pick models by tier where the harness allows it and remind you once to run `cc-setup`.
 
-The guard fails closed: if its installed copy (in `.cheatcodes/` or the user state folder) is missing, every tool call it covers is blocked, which with `--secrets session` includes the main session. Rerun `cc-setup`, or `render.py render --from-config` from a terminal, to restore it; `--secrets workers` limits the hooks to workers. In project scope, commit `.cheatcodes/` together with the harness settings that call it. `--from-config` keeps installations recorded before `--secrets` existed at workers-only protection.
+The guard fails closed: if its installed copy (in `.cheatcodes/` or the user state folder) is missing, every tool call it covers is blocked, which with `--secrets session` includes the main session, and in user scope every project. Rerun `cc-setup`, or `render.py render --from-config` from a terminal, to restore it; `--secrets workers` limits the hooks to workers. In project scope, commit `.cheatcodes/` together with the harness settings that call it. `--from-config` keeps installations recorded before `--secrets` existed at workers-only protection.
 
 ## Repository layout
 
