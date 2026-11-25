@@ -1,40 +1,15 @@
 ---
 name: cc-featuredev
-description: Orchestrate feature development from a ticket, issue, or description through an approved plan, implementation, verification, and independent review. Use individual cc-* capability skills for standalone activities.
+description: Develop a feature or change from a ticket, issue, or description through an approved plan to a verified, independently reviewed change.
 ---
 
 # Feature development
 
-Run in the current session using its selected model. Own the conversation, decisions, task packets, and workflow state. Load only the capability needed for the current step; capability skills stay model-agnostic and routing lives here.
+Work in this session from start to finish: the context you build while understanding and planning is what makes the implementation right, so exploration, implementation, and fixes stay here. The one handoff is the review, which needs a fresh context to be independent.
 
-Before starting or resuming, load [cc-orchestration](../cc-orchestration/SKILL.md) and read its state, routing, and delegation references plus the notes for the current harness.
-
-## Routing
-
-This table owns phase routing. Roles resolve to worker profiles as described in the routing reference; main-session work uses the model selected for the session.
-
-| Phase | Executor | Context |
-| --- | --- | --- |
-| Intake, understanding, planning, approval, workspace preparation | Main session | Current |
-| Exploration requiring delegation | `cc-utility-read` | Fresh per coherent investigation; continue for follow-up questions |
-| Implementation | `cc-standard-write` | Fresh for the approved change |
-| Verification | Main session | Current |
-| Independent review | `cc-frontier-read` | Fresh every review round |
-| Implementation fixes | `cc-standard-write` | Continue the implementation context |
-| Final report and user decisions | Main session | Current |
-
-Delegate exploration when answering the question requires tracing multiple related code paths and returning a consolidated evidence report; batch related questions into one assignment. All delegated exploration uses the table's role, without complexity-based model selection. Utility roles remain available for explicitly assigned, substantial extraction or mechanical work; they have no mandatory phase in this workflow. Keep this routing fixed unless the user explicitly overrides it.
-
-## Sequence
-
-1. **Intake.** Follow the intake reference. Reuse a matching workflow only when its identity is clear. Initialize or reconcile state with `workflow: cc-featuredev` and capture the workspace baseline.
-2. **Understand and explore.** Use [cc-understand](../cc-understand/SKILL.md) and [cc-explore](../cc-explore/SKILL.md), applying the routing above. Iterate when evidence changes the requirements. Persist `understanding.md` and useful `exploration.md` findings.
-3. **Plan.** Use [cc-plan](../cc-plan/SKILL.md). Save and present `plan.md`, then wait for explicit user approval of that revision. Record the approval evidence and plan hash. A draft file or worker response never implies approval.
-4. **Prepare workspace.** Reuse a suitable task branch. On a base branch, create a task branch following repository and user conventions. Resolve ambiguous branch ownership or overlapping pre-existing edits before writing. Record the branch. Branch creation does not require a commit.
-5. **Implement.** Assign [cc-implement](../cc-implement/SKILL.md) the approved plan and owned paths. Material scope or approach changes return to planning and approval; routine details within the approved scope can proceed.
-6. **Verify.** Use [cc-verify](../cc-verify/SKILL.md) to map acceptance criteria to observed results, using the verification commands from the repository's `## cheatcodes` section when present. Reuse recorded implementation checks when the relevant content and check conditions are unchanged; run missing or invalidated checks. Save `verification.md` and capture the review snapshot tree. Return needed source fixes to the implementation worker and resolve relevant failures before review; explicitly report checks blocked by the environment.
-7. **Review.** Dispatch [cc-review](../cc-review/SKILL.md) according to the routing table. Supply requirements, plan, baseline and snapshot tree ids, owned paths, and verification evidence, without the implementer's reasoning transcript. Save `review-N.md` with the snapshot tree id.
-8. **Fix loop.** For `changes-required`, address evidenced defects with cc-implement, repeat affected verification, capture a new snapshot, and dispatch a fresh review. Clarify assumptions that could reverse a finding before fixing. Advisory comments do not force changes. Stop after three review rounds with unresolved blockers and ask the user how to proceed; keep state blocked, not complete.
-9. **Done.** Confirm accepted review and verification still match current content. Report acceptance criteria, checks and gaps, review outcome, and remaining caveats. If a user explicitly accepts unresolved issues, record `accepted-with-caveats` rather than claiming all criteria passed.
-
-Only the orchestrator advances state after checking evidence. Keep updates concise and ask questions when missing information affects correctness. Commits and pushes require a separate user request; neither is a workflow prerequisite.
+1. **Understand.** Read the request and the code it touches. Find every decision that changes what gets built and that the request leaves open, and put each to the user with your recommended answer. Look up facts yourself; ask the user only for decisions. When open decisions branch into further decisions, run [cc-understand](../cc-understand/SKILL.md). Done when every such decision has the user's answer.
+2. **Plan.** Choose the smallest complete change: the first option that fully meets the requirements, in this order: skip what the need does not require; reuse a helper, component, or pattern already in the codebase; use a platform or standard-library feature; use an installed dependency; otherwise write the minimum new code. When an option smaller than the request exists, name it and let the user pick. Present the approach, the affected paths, and each acceptance criterion with how you will check it, then wait for the user's approval. Go straight to implementation only when the user already dictated the exact change.
+3. **Implement** the approved plan, leaving the user's pre-existing edits as they are. Bring any change of scope or approach to the user before making it. Keep the safeguards the code already has: validation at trust boundaries, error handling that prevents data loss.
+4. **Verify** each acceptance criterion by observing the behaviour: a test that exercises it, a command's output, or a run of the app. A passing suite is evidence only for the behaviour it covers. Mark each criterion passed, failed, or unverified.
+5. **Review.** Start a fresh-context agent that loads [cc-review](../cc-review/SKILL.md). Give it the request, the acceptance criteria, and the changed paths; your reasoning stays out, so the review stays independent. Fix Critical and Important findings and verify again. Review again with a new fresh-context agent only after fixing a Critical finding; after two rounds with open blockers, ask the user how to proceed. Where no fresh-context agent is available, run cc-review yourself and report the review as not independent.
+6. **Report** each criterion with its evidence, the review verdict, and what remains open. Commits and pushes happen when the user asks for them.
