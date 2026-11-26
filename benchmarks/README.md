@@ -139,9 +139,24 @@ The same ticket with the current skills (commit `bf380be`), `--permission-mode a
 - All three E runs skipped the plan-approval step and started building once the decisions were answered.
 - D and F checked the change in the running app (Storybook at mobile width, through a Haiku helper) in 3 of 6 runs, and a fourth was blocked by a missing private package; E never tried.
 
+After that, cc-featuredev changed in two places (commit `2eb496d`):
+- It presents the plan only once every decision is answered, and treats those answers as no approval.
+- The reviewer gets only the request, the decisions, the criteria, and the changed paths.
+
+Three more E runs, same setup and answers:
+
+| Variant | Mean cost | Criteria met | Runs meeting all | Cost per accepted run |
+| --- | --- | --- | --- | --- |
+| E, Sonnet + skills (`2eb496d`) | $0.62 | 5/5 | 3 of 3 | $0.62 |
+
+- All three waited for plan approval (none had before).
+- E-7 hit the same 7 lint errors, checked them, and fixed them.
+- Two of the three checked the cash widget in Storybook at mobile width.
+- Two of the three review briefs carried no conclusions. The third still called the type-check errors pre-existing, which was true here.
+- Two runs left the funding-products heading hidden on mobile while showing the inputs title. No criterion covers it.
+
 Still open, in this order:
 
-1. E fails in two ways the skills could prevent: a brief that carries the implementer's conclusions to the reviewer, and the skipped approval step. Fix both, then rerun E.
-2. A harder ambiguous ticket, to test whether Opus understands and plans better than Sonnet.
-3. Variant E in Cursor, to check that the helpers start on the tiers the skills name.
-4. A ticket whose criteria can only be checked in the running app, with a browser available in both harnesses.
+1. A harder ambiguous ticket, to test whether Opus understands and plans better than Sonnet.
+2. Variant E in Cursor, to check that the helpers start on the tiers the skills name.
+3. A ticket whose criteria can only be checked in the running app, with a browser available in both harnesses.
