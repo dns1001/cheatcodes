@@ -123,9 +123,25 @@ Review replays on the finished D and E changes (one or two reviews per row):
 
 This is why the review goes to a mid-tier model, why both skills carry the base-version rule, and why the main session runs checks itself instead of handing them to a fast helper. The rule's wording changed slightly between these replays; the two auto-mode replays used the current one.
 
+The same ticket with the current skills (commit `bf380be`), `--permission-mode auto`, 3 runs per variant, and the same answers in every run. A had 4 runs, one of them under the older permission setup:
+
+| Variant | Mean cost | Criteria met | Runs meeting all | Cost per accepted run |
+| --- | --- | --- | --- | --- |
+| A, Opus | $0.66 | 3/5 | 0 of 4 | – |
+| D, Opus + skills | $1.52 | 5/5 | 3 of 3 | $1.52 |
+| E, Sonnet + skills | $0.57 | 4.7/5 | 2 of 3 | $0.86 |
+| F, Opus until approval, then Sonnet | $1.03 | 5/5 | 3 of 3 | $1.03 |
+
+- A never asked, and built the cash widget only every time.
+- D, E, and F all asked about scope and built it for every widget. Every D and F run also showed the funding-products heading on mobile. Two E runs kept every mobile heading hidden, as they had recommended.
+- Review helpers ran on Sonnet for $0.09–0.17, against $0.43–0.62 for the Opus reviews before the change. One caught the 7 lint errors in D-3 before the report.
+- E's miss: E-2 shipped the 7 lint errors as pre-existing without a base check. It also told its reviewer they were pre-existing, so the review missed them too.
+- All three E runs skipped the plan-approval step and started building once the decisions were answered.
+- D and F checked the change in the running app (Storybook at mobile width, through a Haiku helper) in 3 of 6 runs, and a fourth was blocked by a missing private package; E never tried.
+
 Still open, in this order:
 
-1. Variants A, D, E, and F on the same ticket, 3 runs each, with the current skills and `--permission-mode auto`: does E now reach every criterion at about $0.60, and is F's Opus planning worth the difference?
+1. E fails in two ways the skills could prevent: a brief that carries the implementer's conclusions to the reviewer, and the skipped approval step. Fix both, then rerun E.
 2. A harder ambiguous ticket, to test whether Opus understands and plans better than Sonnet.
 3. Variant E in Cursor, to check that the helpers start on the tiers the skills name.
 4. A ticket whose criteria can only be checked in the running app, with a browser available in both harnesses.
