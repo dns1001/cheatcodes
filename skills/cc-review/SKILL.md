@@ -8,7 +8,7 @@ description: Review a code change against its requirements and report evidenced 
 Review is read-only: report findings and leave the fixes to the caller.
 
 1. **Scope.** Establish the expected behaviour and the change: the supplied commit range or paths, otherwise the uncommitted changes including untracked files. Read the repository's agent instructions. Ask when ambiguous requirements or scope could change the verdict.
-2. **Inspect** the full diff and the code around it. Trace consumers of changed exports where a regression is plausible. Separate defects the change introduced from pre-existing behaviour.
+2. **Inspect** the full diff and the code around it. Trace consumers of changed exports where a regression is plausible. Separate defects the change introduced from pre-existing behaviour. A failing check counts against the change until the same check, run on the base version without changing the working tree, fails there too; which lines it flags does not settle this.
 3. **Assess:**
    - Each acceptance criterion as met, unmet, or unverified, with evidence.
    - Logic, integration, and edge cases, in proportion to the risk.

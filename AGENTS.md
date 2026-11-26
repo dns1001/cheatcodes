@@ -6,7 +6,8 @@ This repository ships skills, not an application. Everything a user installs liv
 
 - **Every line changes behaviour.** Add an instruction only when it changes what a capable agent does by default, and prefer evidence from a [benchmark](benchmarks/README.md) run over reasoning about it. Delete sentences that fail this test.
 - **Harness-neutral.** Skills name no harness-specific tool, path, config, or frontmatter field; they describe the outcome and let each harness use its own mechanism.
-- **Harness-native first.** Exploration, delegation, model choice, task tracking, and persistence belong to the harness. A skill delegates only where a fresh context is the point, as in independent review.
+- **Harness-native first.** Exploration, task tracking, persistence, and the mechanism for delegating or switching models belong to the harness.
+- **One writer.** Every edit happens in the session that talks to the user. A skill hands work to a helper only where a fresh context is the point, as in independent review, or where a less expensive model does the job, as in broad searches. It names the model tier (fast, mid-tier, strongest) only where a benchmark shows that tier is enough.
 - **Self-contained folders.** Installers copy each skill folder on its own, so a skill links only to sibling skills (`../cc-review/SKILL.md`) and its own files.
 - **Naming:** every skill uses the `cc-` prefix. Activities are verbs (`cc-review`), workflows are nouns (`cc-featuredev`).
 
