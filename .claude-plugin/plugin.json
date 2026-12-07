@@ -1,7 +1,7 @@
 {
   "name": "cheatcodes",
   "displayName": "cheatcodes",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Opinionated engineering skills for coding agents: requirements interviews, smallest complete changes, evidence-based verification, and independent review.",
   "author": { "name": "Dennis Bauer" },
   "keywords": ["skills", "workflow", "featuredev", "code-review", "requirements"]
